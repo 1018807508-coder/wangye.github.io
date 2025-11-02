@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marbury v. Madison - 交互式网页设计</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --highlight-color: #e67e22;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --text-color: #333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f9f9f9;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2.5rem 0; /* 增加顶部和底部内边距 */
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+        }
+        
+        h1 {
+            font-size: 2.8rem; /* 稍微增大标题字体 */
+            margin-bottom: 0.8rem; /* 增加标题与副标题之间的间距 */
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem; /* 增加副标题与设计者之间的间距 */
+            opacity: 0.9;
+        }
+        
+        .designer-info {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 1.2rem; /* 增加设计者与上方内容的间距 */
+            padding-top: 1rem; /* 增加内边距 */
+            border-top: 1px solid rgba(255, 255, 255, 0.2); /* 添加分隔线 */
+        }
+        
+        h2 {
+            font-size: 2rem;
+            margin: 1.5rem 0 1rem;
+            color: var(--primary-color);
+            padding-bottom: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        h2::after {
+            content: '−';
+            margin-left: auto;
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+        
+        h2.collapsed::after {
+            content: '+';
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            margin: 1.2rem 0 0.8rem;
+            color: var(--secondary-color);
+        }
+        
+        section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .collapsible-content {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            max-height: 5000px; /* 足够大的值以容纳内容 */
+        }
+        
+        .collapsed + .collapsible-content {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+        
+        .card {
+            background: var(--light-color);
+            border-left: 4px solid var(--secondary-color);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+        
+        .tab-container {
+            margin-top: 1.5rem;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            background: #f1f1f1;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .term-table td:first-child {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .phrase-item, .sentence-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+        }
+        
+        .english {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .chinese {
+            color: var(--dark-color);
+        }
+        
+        .english-section {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--secondary-color);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+        
+        .highlight {
+            color: var(--highlight-color);
+            font-weight: bold;
+        }
+        
+        .search-container {
+            margin: 2rem 0;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 20px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus {
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
+        }
+        
+        .search-results {
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .search-result-item {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: var(--accent-color);
+            font-style: italic;
+        }
+        
+        .process-steps {
+            margin-left: 1.5rem;
+        }
+        
+        .process-steps li {
+            margin-bottom: 0.8rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+        
+        .github-link {
+            color: var(--primary-color); /* 改为深色 */
+            text-decoration: underline;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            section {
+                padding: 1.5rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-right: 0;
+                margin-bottom: 5px;
+                border-radius: var(--border-radius);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Marbury v. Madison</h1>
+            <p class="subtitle">美国司法审查制度的奠基案例</p>
+            <div class="designer-info">
+                设计者：路荞菲
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section>
+            <h2 id="section1">1. 设计工具、方法、过程</h2>
+            <div class="collapsible-content">
+                <div class="card">
+                    <h3>设计工具</h3>
+                    <p>AI工具，Github</p>
+                    
+                    <h3>设计方法</h3>
+                    <ul class="process-steps">
+                        <li>先准备好所有的材料（如法庭意见书要素、双语知识库），综合到word文档里面，然后将材料和要求发送给AI，用html格式生成网页。</li>
+                        <li>生成html格式文件后，登录github官网，创建一个repository，上传已生成的html格式文件，点击settings-pages，在branch里选择main，然后点击save。</li>
+                        <li><a href="http://xhslink.com/o/7ZhT6nLKyth" class="github-link" target="_blank">GitHub Pages部署教程</a></li>
+                    </ul>
+                    
+                    <h3>设计过程</h3>
+                    <ol class="process-steps">
+                        <li>阅读所选单元法庭意见书</li>
+                        <li>提炼出法庭意见要素和双语知识库</li>
+                        <li>将材料和要求发送给AI工具生成网页</li>
+                        <li>用github转换链接</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <h2 id="section2">2. 法庭意见书要素</h2>
+            <div class="collapsible-content">
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="parties">Parties</div>
+                        <div class="tab" data-tab="nature">Nature of the Case</div>
+                        <div class="tab" data-tab="rule">Rule of Law</div>
+                        <div class="tab" data-tab="facts">Facts</div>
+                        <div class="tab" data-tab="issues">Issues</div>
+                        <div class="tab" data-tab="holding">Holding</div>
+                        <div class="tab" data-tab="decision">Decision</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="parties-content">
+                        <h3>Parties</h3>
+                        <div class="english-section">
+                            <ul>
+                                <li><strong>Plaintiff / Petitioner:</strong> William Marbury</li>
+                                <li><strong>Defendant / Respondent:</strong> James Madison, Secretary of State of the United States</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="nature-content">
+                        <h3>Nature of the Case</h3>
+                        <div class="english-section">
+                            <p>This is an original action filed in the Supreme Court seeking a writ of mandamus to compel the Secretary of State, James Madison, to deliver a commission of justice of the peace to William Marbury.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="rule-content">
+                        <h3>Concise Rule of Law</h3>
+                        <div class="english-section">
+                            <ul>
+                                <li>The appointment to a public office is complete once the President signs the commission and the Secretary of State affixes the seal.</li>
+                                <li>Where a legal right has been violated, the law must afford a remedy.</li>
+                                <li>The Supreme Court cannot exercise original jurisdiction over cases not explicitly assigned to it by the Constitution, even if authorized by statute.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="facts-content">
+                        <h3>Facts</h3>
+                        <div class="english-section">
+                            <ul>
+                                <li>In the final days of President John Adams's administration, Marbury was appointed as a justice of the peace for the District of Columbia. His commission was signed by the President and sealed by the Acting Secretary of State.</li>
+                                <li>The new administration under President Thomas Jefferson took office, and his Secretary of State, James Madison, refused to deliver the commission to Marbury.</li>
+                                <li>Marbury sued, asking the Supreme Court to issue a writ of mandamus forcing Madison to deliver the commission.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="issues-content">
+                        <h3>Issues</h3>
+                        <div class="english-section">
+                            <ul>
+                                <li>Does Marbury have a legal right to the commission he demands?</li>
+                                <li>If he has a right and that right has been violated, do the laws of the United States afford him a remedy (a legal solution)?</li>
+                                <li>If they do afford him a remedy, is that remedy a writ of mandamus issued by the Supreme Court?</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="holding-content">
+                        <h3>Holding</h3>
+                        <div class="english-section">
+                            <h4>Issue 1: Marbury's Right to the Commission</h4>
+                            <ul>
+                                <li>The appointment was complete once the President signed the commission. The subsequent sealing and recording are merely ministerial (non-discretionary) acts. Therefore, Marbury had <span class="highlight">a vested legal right</span> to the commission.</li>
+                            </ul>
+                            
+                            <h4>Issue 2: Availability of a Remedy</h4>
+                            <ul>
+                                <li>The government is one of laws, not of men. Where there is a legal right, there is a legal remedy for its violation. The Court held that the law must <span class="highlight">afford Marbury a remedy</span> for the violation of his right.</li>
+                            </ul>
+                            
+                            <h4>Issue 3: Can the Supreme Court Issue the Writ? (The Critical Constitutional Issue)</h4>
+                            <ul>
+                                <li>The Judiciary Act of 1789 granted the Supreme Court the power to issue writs of mandamus in original jurisdiction cases like this one. However, Article III of the U.S. Constitution defines the Court's original jurisdiction and does not include cases like Marbury's. It lists cases affecting ambassadors, public ministers, consuls, and those in which a state is a party. Therefore, the Judiciary Act attempted to expand the Supreme Court's original jurisdiction beyond what the Constitution permits.</li>
+                                <li>The Court established the principle of Judicial Review: It is the duty of the judicial department to say what the law is. When a conflict exists between a constitutional provision and a legislative act, the Constitution must prevail. An act of Congress repugnant to the Constitution is void.</li>
+                                <li>Consequently, the relevant section of the Judiciary Act of 1789 was declared <span class="highlight">unconstitutional</span>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="decision-content">
+                        <h3>Decision</h3>
+                        <div class="english-section">
+                            <p>The Supreme Court denied the writ of mandamus, holding that Section 13 of the Judiciary Act of 1789, which authorized the Court to issue such writs in original jurisdiction, was <span class="highlight">unconstitutional and void</span>. However, the decision established the Supreme Court's most significant power: <span class="highlight">the power of judicial review</span>, making it the ultimate interpreter of the U.S. Constitution.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section>
+            <h2 id="section3">3. 双语知识库 (Bilingual Knowledge Base)</h2>
+            <div class="collapsible-content">
+                <div class="search-container">
+                    <input type="text" id="searchInput" class="search-box" placeholder="搜索术语、短语或句型...">
+                </div>
+                
+                <div id="searchResults" class="search-results">
+                    <!-- 搜索结果将在这里显示 -->
+                </div>
+                
+                <div id="knowledgeContent">
+                    <h3>3.1 核心术语 (Legal Terms - 20个)</h3>
+                    <table class="term-table">
+                        <thead>
+                            <tr>
+                                <th>英文术语</th>
+                                <th>中文释义</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Writ of Mandamus</td>
+                                <td>履行责任令；强制令</td>
+                            </tr>
+                            <tr>
+                                <td>Commission</td>
+                                <td>委任状</td>
+                            </tr>
+                            <tr>
+                                <td>Jurisdiction</td>
+                                <td>管辖权</td>
+                            </tr>
+                            <tr>
+                                <td>Judicial Review</td>
+                                <td>司法审查</td>
+                            </tr>
+                            <tr>
+                                <td>Secretary of State</td>
+                                <td>国务卿</td>
+                            </tr>
+                            <tr>
+                                <td>Plaintiff</td>
+                                <td>原告</td>
+                            </tr>
+                            <tr>
+                                <td>Defendant</td>
+                                <td>被告</td>
+                            </tr>
+                            <tr>
+                                <td>Opinion of the Court</td>
+                                <td>法庭意见书</td>
+                            </tr>
+                            <tr>
+                                <td>Constitution</td>
+                                <td>宪法</td>
+                            </tr>
+                            <tr>
+                                <td>Statute / Act of Congress</td>
+                                <td>成文法 / 国会法案</td>
+                            </tr>
+                            <tr>
+                                <td>Vested Legal Right</td>
+                                <td>既得合法权利</td>
+                            </tr>
+                            <tr>
+                                <td>Ministerial Act</td>
+                                <td>行政职责</td>
+                            </tr>
+                            <tr>
+                                <td>Discretionary Act</td>
+                                <td>自由裁量行为</td>
+                            </tr>
+                            <tr>
+                                <td>Original Jurisdiction</td>
+                                <td>初始管辖权</td>
+                            </tr>
+                            <tr>
+                                <td>Appellate Jurisdiction</td>
+                                <td>上诉管辖权</td>
+                            </tr>
+                            <tr>
+                                <td>Unconstitutional</td>
+                                <td>违宪的，与宪法条款相抵触的</td>
+                            </tr>
+                            <tr>
+                                <td>Violative (of a right)</td>
+                                <td>侵犯（权利的）</td>
+                            </tr>
+                            <tr>
+                                <td>Remedy</td>
+                                <td>法律救济</td>
+                            </tr>
+                            <tr>
+                                <td>Mandate</td>
+                                <td>命令，授权</td>
+                            </tr>
+                            <tr>
+                                <td>Null and Void</td>
+                                <td>无效的</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <h3>3.2 典型短语 (Useful Phrases - 10个)</h3>
+                    <div class="phrases-list">
+                        <div class="phrase-item">
+                            <div class="english">Compel sb. to do sth.（强制某人做某事）</div>
+                            <div class="chinese">英文：The writ was intended to compel Madison to deliver the commission.<br>中文：该强制令旨在迫使麦迪逊交付委任状。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Be entitled to sth.（有权获得某物）</div>
+                            <div class="chinese">英文：Marbury was entitled to the judicial commission after his appointment.<br>中文：马伯里在获得任命后，有权获得司法委任状。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Conflict with sth.（与某物冲突）</div>
+                            <div class="chinese">英文：The Judiciary Act conflicted with the U.S. Constitution.<br>中文：《司法法》与美国宪法存在冲突。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Declare sth. void（宣告某物无效）</div>
+                            <div class="chinese">英文：The Supreme Court declared Section 13 of the Judiciary Act void.<br>中文：最高法院宣告《司法法》第 13 条无效。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Exercise judicial power（行使司法权）</div>
+                            <div class="chinese">英文：The Court exercises judicial power to interpret laws and the Constitution.<br>中文：法院通过行使司法权来解释法律与宪法。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Serve as a precedent（作为先例）</div>
+                            <div class="chinese">英文：Marbury v. Madison serves as a precedent for judicial review.<br>中文：《马伯里诉麦迪逊案》是司法审查权的先例。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Fulfill a legal duty（履行法律义务）</div>
+                            <div class="chinese">英文：Madison failed to fulfill his legal duty to deliver the commission.<br>中文：麦迪逊未履行交付委任状的法律义务。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">File a lawsuit（提起诉讼）</div>
+                            <div class="chinese">英文：Marbury filed a lawsuit in the Supreme Court to protect his rights.<br>中文：马伯里向最高法院提起诉讼以保护自己的权利。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Uphold the Constitution（维护宪法）</div>
+                            <div class="chinese">英文：The Court's role is to uphold the Constitution as the supreme law.<br>中文：法院的职责是维护宪法作为最高法律的地位。</div>
+                        </div>
+                        
+                        <div class="phrase-item">
+                            <div class="english">Resolve a legal dispute（解决法律纠纷）</div>
+                            <div class="chinese">英文：The decision resolved the legal dispute between Marbury and Madison.<br>中文：该判决解决了马伯里与麦迪逊之间的法律纠纷。</div>
+                        </div>
+                    </div>
+                    
+                    <h3>3.3 典型句型 (Typical Sentence Patterns - 5个)</h3>
+                    <div class="sentences-list">
+                        <div class="sentence-item">
+                            <div class="english">"It is emphatically the province and duty of the judicial department to say what the law is."</div>
+                            <div class="chinese">明确属于司法部门的职权和职责，在于阐述法律是什么。</div>
+                        </div>
+                        
+                        <div class="sentence-item">
+                            <div class="english">"The question whether a right has vested or not, is, in its nature, judicial, and must be tried by the judicial authority."</div>
+                            <div class="chinese">一项权利是否已经获得，这个问题，其本质是司法性的，因此必须由司法机构来裁决。</div>
+                        </div>
+                        
+                        <div class="sentence-item">
+                            <div class="english">"That the people have an original right to establish, for their future government, such principles as, in their opinion, shall most conduce to their own happiness, is the basis on which the whole American fabric has been erected."</div>
+                            <div class="chinese">人民拥有原始权利去为他们未来的政府建立那些在他们看来最能促使他们自身幸福的原则，是整个美国架构得以建立的基础。</div>
+                        </div>
+                        
+                        <div class="sentence-item">
+                            <div class="english">"The constitution is either a superior paramount law, unchangeable by ordinary means, or it is on a level with ordinary legislative acts, and, like other acts, is alterable when the legislature shall please to alter it."</div>
+                            <div class="chinese">宪法要么是一种至高无上的法律，非普通手段所能改变，要么它与普通立法法案处于同一水平，并且，如同其他法案一样，可以在立法机构乐意改变它时被改变。</div>
+                        </div>
+                        
+                        <div class="sentence-item">
+                            <div class="english">"Where the heads of departments are the political or confidential agents of the executive, merely to execute the will of the President, or rather to act in cases in which the executive possesses a constitutional or legal discretion, nothing can be more perfectly clear than that their acts are only politically examinable."</div>
+                            <div class="chinese">在各部首长是行政分支的政治或机密代理，仅用于执行总统的意志，或者说，在行政分支拥有宪法或法律自由裁量权的情况下行事时，再清楚不过的是，他们的行为仅能受到政治审查。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Marbury v. Madison - 交互式网页设计</p>
+            <!-- 移除了设计者信息 -->
+        </div>
+    </footer>
+    
+    <script>
+        // 标签页功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // 移除所有标签和内容的active类
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // 添加当前标签的active类
+                    this.classList.add('active');
+                    
+                    // 显示对应的内容
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId + '-content').classList.add('active');
+                });
+            });
+            
+            // 搜索功能
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+            const knowledgeContent = document.getElementById('knowledgeContent');
+            
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.trim().toLowerCase();
+                
+                if (searchTerm === '') {
+                    searchResults.style.display = 'none';
+                    knowledgeContent.style.display = 'block';
+                    return;
+                }
+                
+                // 隐藏原始内容
+                knowledgeContent.style.display = 'none';
+                
+                // 清空搜索结果
+                searchResults.innerHTML = '';
+                
+                // 搜索术语
+                const terms = document.querySelectorAll('.term-table tbody tr');
+                let foundResults = false;
+                
+                terms.forEach(term => {
+                    const english = term.cells[0].textContent.toLowerCase();
+                    const chinese = term.cells[1].textContent.toLowerCase();
+                    
+                    if (english.includes(searchTerm) || chinese.includes(searchTerm)) {
+                        foundResults = true;
+                        const resultItem = document.createElement('div');
+                        resultItem.className = 'search-result-item';
+                        resultItem.innerHTML = `
+                            <h4>术语</h4>
+                            <div class="english">${term.cells[0].textContent}</div>
+                            <div class="chinese">${term.cells[1].textContent}</div>
+                        `;
+                        searchResults.appendChild(resultItem);
+                    }
+                });
+                
+                // 搜索短语
+                const phrases = document.querySelectorAll('.phrase-item');
+                
+                phrases.forEach(phrase => {
+                    const english = phrase.querySelector('.english').textContent.toLowerCase();
+                    const chinese = phrase.querySelector('.chinese').textContent.toLowerCase();
+                    
+                    if (english.includes(searchTerm) || chinese.includes(searchTerm)) {
+                        foundResults = true;
+                        const resultItem = document.createElement('div');
+                        resultItem.className = 'search-result-item';
+                        resultItem.innerHTML = `
+                            <h4>短语</h4>
+                            ${phrase.innerHTML}
+                        `;
+                        searchResults.appendChild(resultItem);
+                    }
+                });
+                
+                // 搜索句型
+                const sentences = document.querySelectorAll('.sentence-item');
+                
+                sentences.forEach(sentence => {
+                    const english = sentence.querySelector('.english').textContent.toLowerCase();
+                    const chinese = sentence.querySelector('.chinese').textContent.toLowerCase();
+                    
+                    if (english.includes(searchTerm) || chinese.includes(searchTerm)) {
+                        foundResults = true;
+                        const resultItem = document.createElement('div');
+                        resultItem.className = 'search-result-item';
+                        resultItem.innerHTML = `
+                            <h4>句型</h4>
+                            ${sentence.innerHTML}
+                        `;
+                        searchResults.appendChild(resultItem);
+                    }
+                });
+                
+                // 显示搜索结果或无结果消息
+                if (foundResults) {
+                    searchResults.style.display = 'block';
+                } else {
+                    searchResults.innerHTML = '<div class="no-results">未找到匹配的内容</div>';
+                    searchResults.style.display = 'block';
+                }
+            });
+            
+            // 折叠功能
+            const sectionHeaders = document.querySelectorAll('h2');
+            
+            sectionHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    this.classList.toggle('collapsed');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
